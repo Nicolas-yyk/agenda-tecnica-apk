@@ -35,6 +35,8 @@ jobs:
             printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > release-keystore.jks
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             echo "Chave fixa detectada: compilando app-release.apk assinado."
+            echo "--- SHA-256 para assetlinks.json (opcional, remove a barra do Chrome no TWA) ---"
+            keytool -list -v -keystore release-keystore.jks -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | grep -i "SHA256:" || true
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "Secrets de assinatura nao configurados: compilando app-debug.apk."

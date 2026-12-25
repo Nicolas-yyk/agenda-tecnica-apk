@@ -4,12 +4,12 @@ Modo selecionado: **Online (atualização automática)**
 Versão inicial: **v2.1.0 (build 2)**
 Pacote Android: `br.com.agendatecnica.app`
 
-Este pacote carrega o endereço oficial publicado (https://nk-agenda-tecnica.ai.studio) com atualizações automáticas sem precisar gerar novo APK, além de tela offline amigável, suporte a Backup/Restauração JSON nativo e abertura automática de WhatsApp e Google Maps.
+Este pacote usa **Chrome Custom Tabs / Trusted Web Activity (TWA)** apontando para https://ais-pre-vsmv2jagswqr43qparm2oy-411006051149.us-west2.run.app. Assim o **login com o Google funciona com 1 toque** usando a sessão real do Chrome, além de notificações, PWA e atualizações automáticas pelo botão dentro do app. Para esconder completamente a barra superior do Chrome (modo tela cheia TWA), copie a linha `SHA256:` exibida no log do GitHub Actions e configure as variáveis `ANDROID_SHA256_FINGERPRINTS` e `ANDROID_PACKAGE_ID` no servidor (servido automaticamente em `/.well-known/assetlinks.json`).
 
 ## Chave fixa de assinatura (para atualizar o APK por cima sem desinstalar)
 No **Termux**, execute uma única vez:
 ```bash
-pkg install openjdk-17 -y
+pkg install openjdk-21 -y
 keytool -genkey -v -keystore agenda-tecnica-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias agenda-tecnica
 base64 -w 0 agenda-tecnica-release.jks > agenda-tecnica-base64.txt
 ```

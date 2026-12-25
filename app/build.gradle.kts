@@ -62,4 +62,5 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.5.0")
 }
