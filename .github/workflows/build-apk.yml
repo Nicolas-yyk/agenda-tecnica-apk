@@ -1,0 +1,71 @@
+name: Gerar APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Verificar chave fixa de assinatura (GitHub Secrets)
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > release-keystore.jks
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Chave fixa detectada: compilando app-release.apk assinado."
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Secrets de assinatura nao configurados: compilando app-debug.apk."
+          fi
+
+      - name: Compilar APK Release (assinado com chave fixa)
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Compilar APK Debug (fallback sem chave fixa)
+        if: steps.signing.outputs.enabled != 'true'
+        run: gradle assembleDebug --no-daemon
+
+      - name: Remover chave temporaria do runner
+        if: always()
+        run: rm -f release-keystore.jks
+
+      - name: Publicar APK Release assinado
+        if: steps.signing.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: agenda-tecnica-apk-release
+          path: app/build/outputs/apk/release/app-release.apk
+
+      - name: Publicar APK Debug
+        if: steps.signing.outputs.enabled != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: agenda-tecnica-apk-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
