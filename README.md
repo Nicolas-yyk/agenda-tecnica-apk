@@ -1,16 +1,17 @@
 # Agenda Técnica — Projeto Android (APK)
 
 Modo selecionado: **Online (atualização automática)**
-Versão inicial: **v2.1.0 (build 2)**
+Versão inicial: **v2.1.0 (build 3)**
 Pacote Android: `br.com.agendatecnica.app`
 
-Este pacote usa **Chrome Custom Tabs / Trusted Web Activity (TWA)** apontando para https://ais-pre-vsmv2jagswqr43qparm2oy-411006051149.us-west2.run.app. Assim o **login com o Google funciona com 1 toque** usando a sessão real do Chrome, além de notificações, PWA e atualizações automáticas pelo botão dentro do app. Para esconder completamente a barra superior do Chrome (modo tela cheia TWA), copie a linha `SHA256:` exibida no log do GitHub Actions e configure as variáveis `ANDROID_SHA256_FINGERPRINTS` e `ANDROID_PACKAGE_ID` no servidor (servido automaticamente em `/.well-known/assetlinks.json`).
+Este pacote abre em **tela cheia nativa (sem barra do navegador)** apontando para https://ais-pre-vsmv2jagswqr43qparm2oy-411006051149.us-west2.run.app, com **login Google nativo do Android em 1 toque** (`play-services-auth`), upload de arquivos, backup JSON nativo e atualizações automáticas pelo botão dentro do app. Para ativar o login Google nativo, cadastre o app Android (`br.com.agendatecnica.app`) com o **SHA-1** da sua chave fixa no Console do Firebase.
 
 ## Chave fixa de assinatura (para atualizar o APK por cima sem desinstalar)
 No **Termux**, execute uma única vez:
 ```bash
-pkg install openjdk-21 -y
-keytool -genkey -v -keystore agenda-tecnica-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias agenda-tecnica
+pkg install openssl-tool -y
+openssl req -x509 -newkey rsa:2048 -keyout key.pem -out cert.pem -days 10000 -nodes -subj "/CN=Agenda Tecnica"
+openssl pkcs12 -export -in cert.pem -inkey key.pem -out agenda-tecnica-release.jks -name agenda-tecnica
 base64 -w 0 agenda-tecnica-release.jks > agenda-tecnica-base64.txt
 ```
 Depois, no repositório do GitHub, vá em **Settings > Secrets and variables > Actions > New repository secret** e crie os 4 secrets abaixo:

@@ -2,5 +2,4 @@
     <style name="Theme.AgendaTecnica" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:statusBarColor">@color/primary</item>
     </style>
-    <style name="Theme.AgendaTecnica.Twa" parent="@android:style/Theme.Translucent.NoTitleBar" />
 </resources>
