@@ -4,7 +4,7 @@ Modo selecionado: **Online (atualização automática)**
 Versão inicial: **v2.1.0 (build 2)**
 Pacote Android: `br.com.agendatecnica.app`
 
-Este pacote abre em **tela cheia nativa (sem barra do navegador)** apontando para https://ais-pre-vsmv2jagswqr43qparm2oy-411006051149.us-west2.run.app, com upload de arquivos, backup JSON nativo, tela de sem conexão e atualizações automáticas pelo botão dentro do app.
+Este pacote abre em **tela cheia nativa (sem barra do navegador)** apontando para https://nk-agenda-tecnica.ai.studio, com upload de arquivos, backup JSON nativo, tela de sem conexão e atualizações automáticas pelo botão dentro do app.
 
 ## Chave fixa de assinatura (para atualizar o APK por cima sem desinstalar)
 No **Termux**, execute uma única vez:

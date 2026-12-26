@@ -3,6 +3,7 @@ package br.com.agendatecnica.app
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -18,6 +19,8 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import java.nio.charset.StandardCharsets
 
 class MainActivity : AppCompatActivity() {
@@ -26,8 +29,8 @@ class MainActivity : AppCompatActivity() {
     private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
     private var pendingBackupContent: String? = null
 
-    private val appStartUrl = "https://ais-pre-vsmv2jagswqr43qparm2oy-411006051149.us-west2.run.app"
-    private val appHost = "ais-pre-vsmv2jagswqr43qparm2oy-411006051149.us-west2.run.app"
+    private val appStartUrl = "https://nk-agenda-tecnica.ai.studio"
+    private val appHost = "nk-agenda-tecnica.ai.studio"
 
     private fun shouldOpenInsideWebView(uri: Uri): Boolean {
         val scheme = uri.scheme?.lowercase() ?: return false
@@ -38,7 +41,9 @@ class MainActivity : AppCompatActivity() {
         if (appHost.isNotEmpty() && (host == appHost || host.endsWith(".$appHost"))) {
             return true
         }
-        return host.endsWith(".run.app") ||
+        return host == "ai.studio" ||
+            host.endsWith(".ai.studio") ||
+            host.endsWith(".run.app") ||
             host == "aistudio.google.com" ||
             host.endsWith(".aistudio.google.com") ||
             host == "accounts.google.com" ||
@@ -47,6 +52,20 @@ class MainActivity : AppCompatActivity() {
             host.endsWith(".web.app") ||
             host.endsWith(".googleapis.com") ||
             host.endsWith(".gstatic.com")
+    }
+
+    private fun applySystemBars(isDark: Boolean) {
+        val barColor = Color.parseColor(if (isDark) "#0B1220" else "#FFFFFF")
+        val navColor = Color.parseColor(if (isDark) "#172438" else "#FFFFFF")
+        val webBg = Color.parseColor(if (isDark) "#0B1220" else "#F4F7FB")
+        window.statusBarColor = barColor
+        window.navigationBarColor = navColor
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !isDark
+        controller.isAppearanceLightNavigationBars = !isDark
+        if (::webView.isInitialized) {
+            webView.setBackgroundColor(webBg)
+        }
     }
 
     private val fileChooserLauncher =
@@ -80,10 +99,14 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = Color.parseColor("#2563EB")
+        WindowCompat.setDecorFitsSystemWindows(window, true)
+        val systemIsDark =
+            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
 
         webView = WebView(this)
         setContentView(webView)
+        applySystemBars(systemIsDark)
 
         val cookieManager = CookieManager.getInstance()
         cookieManager.setAcceptCookie(true)
@@ -214,6 +237,12 @@ class MainActivity : AppCompatActivity() {
                         Toast.LENGTH_SHORT
                     ).show()
                 }
+            }
+        }
+        @JavascriptInterface
+        fun setSystemBarTheme(isDark: Boolean) {
+            runOnUiThread {
+                applySystemBars(isDark)
             }
         }
 

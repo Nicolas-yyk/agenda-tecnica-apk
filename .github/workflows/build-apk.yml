@@ -37,7 +37,7 @@ jobs:
             printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > release-keystore.jks
             echo "enabled=true" >> "$GITHUB_OUTPUT"
             echo "Chave fixa detectada: compilando app-release.apk assinado."
-            echo "--- Impressões digitais da chave fixa (SHA-1 para Firebase Android App e SHA-256 para assetlinks) ---"
+            echo "--- Impressões digitais SHA-1 / SHA-256 da chave fixa ---"
             keytool -list -v -keystore release-keystore.jks -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | grep -iE "SHA1:|SHA256:" || true
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
@@ -79,9 +79,9 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$VERSIONED_APK"
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest "$APK_FILE" "$VERSIONED_APK" --clobber
-            gh release edit latest --title "Agenda Técnica ${RELEASE_TAG}" --notes "APK assinado com chave fixa pronto para instalar por cima da versão anterior."
+            gh release edit latest --target "${{ github.sha }}" --title "Agenda Técnica ${RELEASE_TAG}" --notes "APK assinado com chave fixa pronto para instalar por cima da versão anterior."
           else
-            gh release create latest "$APK_FILE" "$VERSIONED_APK" --latest --title "Agenda Técnica ${RELEASE_TAG}" --notes "APK assinado com chave fixa pronto para instalar por cima da versão anterior."
+            gh release create latest "$APK_FILE" "$VERSIONED_APK" --target "${{ github.sha }}" --latest --title "Agenda Técnica ${RELEASE_TAG}" --notes "APK assinado com chave fixa pronto para instalar por cima da versão anterior."
           fi
 
       - name: Publicar APK Debug
