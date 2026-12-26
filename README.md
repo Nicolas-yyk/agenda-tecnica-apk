@@ -1,7 +1,7 @@
 # Agenda Técnica — Projeto Android (APK)
 
 Modo selecionado: **Online (atualização automática)**
-Versão inicial: **v2.1.0 (build 2)**
+Versão inicial: **v2.1.0 (build 3)**
 Pacote Android: `br.com.agendatecnica.app`
 
 Este pacote abre em **tela cheia nativa (sem barra do navegador)** apontando para https://nk-agenda-tecnica.ai.studio, com upload de arquivos, backup JSON nativo, tela de sem conexão e atualizações automáticas pelo botão dentro do app.

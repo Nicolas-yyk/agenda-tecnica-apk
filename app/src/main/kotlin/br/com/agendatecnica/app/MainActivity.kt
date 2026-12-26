@@ -21,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import org.json.JSONObject
 import java.nio.charset.StandardCharsets
 
 class MainActivity : AppCompatActivity() {
@@ -28,6 +29,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
     private var pendingBackupContent: String? = null
+    private var pendingAuthCode: String? = null
+    private var pendingAuthState: String? = null
+    private var isPageLoaded: Boolean = false
 
     private val appStartUrl = "https://nk-agenda-tecnica.ai.studio"
     private val appHost = "nk-agenda-tecnica.ai.studio"
@@ -66,6 +70,45 @@ class MainActivity : AppCompatActivity() {
         if (::webView.isInitialized) {
             webView.setBackgroundColor(webBg)
         }
+    }
+
+    private fun deliverPendingAuthIfReady() {
+        val code = pendingAuthCode ?: return
+        val state = pendingAuthState ?: return
+        if (!::webView.isInitialized || !isPageLoaded) return
+        pendingAuthCode = null
+        pendingAuthState = null
+        val quotedCode = JSONObject.quote(code)
+        val quotedState = JSONObject.quote(state)
+        val js = """
+            (function() {
+              if (typeof window.__onApkGoogleAuthCallback === 'function') {
+                window.__onApkGoogleAuthCallback($quotedCode, $quotedState);
+              } else {
+                window.__pendingApkGoogleAuth = { code: $quotedCode, state: $quotedState };
+              }
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(js, null)
+    }
+
+    private fun handleAuthDeepLink(intent: Intent?) {
+        val uri = intent?.data ?: return
+        if (uri.scheme?.lowercase() != "agendatecnica" || uri.host?.lowercase() != "auth") {
+            return
+        }
+        val code = uri.getQueryParameter("code") ?: return
+        val state = uri.getQueryParameter("state") ?: return
+        if (code.isBlank() || state.isBlank()) return
+        pendingAuthCode = code
+        pendingAuthState = state
+        deliverPendingAuthIfReady()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleAuthDeepLink(intent)
     }
 
     private val fileChooserLauncher =
@@ -178,6 +221,8 @@ class MainActivity : AppCompatActivity() {
                     })();
                 """.trimIndent()
                 view?.evaluateJavascript(bridgeScript, null)
+                isPageLoaded = true
+                deliverPendingAuthIfReady()
             }
         }
 
@@ -214,6 +259,7 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
+        handleAuthDeepLink(intent)
         webView.loadUrl(appStartUrl)
     }
 
@@ -243,6 +289,24 @@ class MainActivity : AppCompatActivity() {
         fun setSystemBarTheme(isDark: Boolean) {
             runOnUiThread {
                 applySystemBars(isDark)
+            }
+        }
+        @JavascriptInterface
+        fun startGoogleSignIn(authUrl: String) {
+            runOnUiThread {
+                try {
+                    val uri = Uri.parse(authUrl)
+                    val scheme = uri.scheme?.lowercase() ?: return@runOnUiThread
+                    if (scheme != "https" && scheme != "http") return@runOnUiThread
+                    if (!shouldOpenInsideWebView(uri)) return@runOnUiThread
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                } catch (_: Exception) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Não foi possível abrir o navegador para entrar com o Google.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
 
