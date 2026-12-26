@@ -1,10 +1,10 @@
 # Agenda Técnica — Projeto Android (APK)
 
 Modo selecionado: **Online (atualização automática)**
-Versão inicial: **v2.1.0 (build 3)**
+Versão inicial: **v2.1.0 (build 1)**
 Pacote Android: `br.com.agendatecnica.app`
 
-Este pacote abre em **tela cheia nativa (sem barra do navegador)** apontando para https://ais-pre-vsmv2jagswqr43qparm2oy-411006051149.us-west2.run.app, com **login Google nativo do Android em 1 toque** (`play-services-auth`), upload de arquivos, backup JSON nativo e atualizações automáticas pelo botão dentro do app. Para ativar o login Google nativo, cadastre o app Android (`br.com.agendatecnica.app`) com o **SHA-1** da sua chave fixa no Console do Firebase.
+Este pacote abre em **tela cheia nativa (sem barra do navegador)** apontando para https://ais-pre-vsmv2jagswqr43qparm2oy-411006051149.us-west2.run.app, com upload de arquivos, backup JSON nativo, tela de sem conexão e atualizações automáticas pelo botão dentro do app.
 
 ## Chave fixa de assinatura (para atualizar o APK por cima sem desinstalar)
 No **Termux**, execute uma única vez:
@@ -22,13 +22,11 @@ Depois, no repositório do GitHub, vá em **Settings > Secrets and variables > A
 
 > **Importante:** Nunca suba o arquivo `.jks` nem o `.txt` para o repositório público. Guarde ambos em um backup privado seguro.
 
-## Opção 1: Gerar o .apk na nuvem (GitHub Actions — sem instalar nada no PC)
+## Opção 1: Gerar e publicar o .apk automaticamente em Releases (GitHub Actions)
 1. Crie um repositório no GitHub e envie todos os arquivos deste ZIP.
-2. (Opcional recomendado) Configure os 4 secrets acima para gerar o `app-release.apk` assinado com sua chave fixa.
-3. Abra a aba **Actions** do repositório.
-4. Execute o workflow **Gerar APK Android** (ou aguarde o término automático após o envio).
-5. Baixe o artefato **agenda-tecnica-apk-release** (ou **agenda-tecnica-apk-debug** se ainda não configurou os secrets).
-6. Envie o `.apk` para o celular Android e toque para instalar.
+2. (Recomendado) Configure os 4 secrets acima para gerar o `app-release.apk` assinado com sua chave fixa.
+3. Abra a aba **Actions** do repositório e aguarde o workflow **Gerar APK Android** ficar verde.
+4. O arquivo `AgendaTecnica-latest.apk` é publicado **automaticamente na aba Releases** (link direto para baixar e instalar por cima, sem precisar descompactar Artifacts).
 
 ## Opção 2: Gerar o .apk no Android Studio
 1. Abra esta pasta no **Android Studio**.

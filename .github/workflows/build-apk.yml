@@ -8,6 +8,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -64,6 +66,23 @@ jobs:
         with:
           name: agenda-tecnica-apk-release
           path: app/build/outputs/apk/release/app-release.apk
+
+      - name: Publicar APK Release na aba Releases
+        if: steps.signing.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RELEASE_TAG="v2.1.0-b1"
+          APK_FILE="AgendaTecnica-latest.apk"
+          VERSIONED_APK="AgendaTecnica-${RELEASE_TAG}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK_FILE"
+          cp app/build/outputs/apk/release/app-release.apk "$VERSIONED_APK"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest "$APK_FILE" "$VERSIONED_APK" --clobber
+            gh release edit latest --title "Agenda Técnica ${RELEASE_TAG}" --notes "APK assinado com chave fixa pronto para instalar por cima da versão anterior."
+          else
+            gh release create latest "$APK_FILE" "$VERSIONED_APK" --latest --title "Agenda Técnica ${RELEASE_TAG}" --notes "APK assinado com chave fixa pronto para instalar por cima da versão anterior."
+          fi
 
       - name: Publicar APK Debug
         if: steps.signing.outputs.enabled != 'true'

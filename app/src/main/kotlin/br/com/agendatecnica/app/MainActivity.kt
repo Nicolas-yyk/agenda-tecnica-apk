@@ -18,21 +18,13 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.WindowCompat
 import java.nio.charset.StandardCharsets
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInClient
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
-import com.google.android.gms.common.api.ApiException
-import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
     private var pendingBackupContent: String? = null
-    private lateinit var googleSignInClient: GoogleSignInClient
-    private val googleWebClientId = "703155557582-808lbdqv8p1lt8b7dv1nqm44k18ebcv4.apps.googleusercontent.com"
 
     private val appStartUrl = "https://ais-pre-vsmv2jagswqr43qparm2oy-411006051149.us-west2.run.app"
     private val appHost = "ais-pre-vsmv2jagswqr43qparm2oy-411006051149.us-west2.run.app"
@@ -51,50 +43,6 @@ class MainActivity : AppCompatActivity() {
             host.endsWith(".googleapis.com") ||
             host.endsWith(".gstatic.com")
     }
-
-    private val googleSignInLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (!::webView.isInitialized) return@registerForActivityResult
-            try {
-                val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
-                val account = task.getResult(ApiException::class.java)
-                val idToken = account?.idToken
-                if (!idToken.isNullOrBlank()) {
-                    val quotedToken = JSONObject.quote(idToken)
-                    webView.evaluateJavascript(
-                        "window.__onAndroidGoogleAuthSuccess && window.__onAndroidGoogleAuthSuccess($quotedToken);",
-                        null
-                    )
-                } else {
-                    val msg = JSONObject.quote("Não foi possível obter o token da conta Google.")
-                    webView.evaluateJavascript(
-                        "window.__onAndroidGoogleAuthError && window.__onAndroidGoogleAuthError('missing_token', $msg);",
-                        null
-                    )
-                }
-            } catch (e: ApiException) {
-                val statusCode = e.statusCode
-                if (result.resultCode == Activity.RESULT_CANCELED && statusCode == 12501) {
-                    webView.evaluateJavascript(
-                        "window.__onAndroidGoogleAuthError && window.__onAndroidGoogleAuthError('cancelled', '');",
-                        null
-                    )
-                } else {
-                    val codeStr = JSONObject.quote(statusCode.toString())
-                    val msgStr = JSONObject.quote("Falha no login Google nativo (código $statusCode).")
-                    webView.evaluateJavascript(
-                        "window.__onAndroidGoogleAuthError && window.__onAndroidGoogleAuthError($codeStr, $msgStr);",
-                        null
-                    )
-                }
-            } catch (_: Exception) {
-                val msgStr = JSONObject.quote("Não foi possível concluir o login com o Google.")
-                webView.evaluateJavascript(
-                    "window.__onAndroidGoogleAuthError && window.__onAndroidGoogleAuthError('unknown', $msgStr);",
-                    null
-                )
-            }
-        }
 
     private val fileChooserLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -127,14 +75,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        WindowCompat.setDecorFitsSystemWindows(window, true)
         window.statusBarColor = Color.parseColor("#2563EB")
-
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(googleWebClientId)
-            .requestEmail()
-            .build()
-        googleSignInClient = GoogleSignIn.getClient(this, gso)
 
         webView = WebView(this)
         setContentView(webView)
@@ -275,40 +216,6 @@ class MainActivity : AppCompatActivity() {
         fun reloadApp() {
             runOnUiThread {
                 webView.loadUrl(appStartUrl)
-            }
-        }
-
-        @JavascriptInterface
-        fun startGoogleSignIn() {
-            runOnUiThread {
-                if (googleWebClientId.isBlank()) {
-                    val msg = JSONObject.quote("Client ID do Google não configurado neste APK.")
-                    webView.evaluateJavascript(
-                        "window.__onAndroidGoogleAuthError && window.__onAndroidGoogleAuthError('missing_client_id', $msg);",
-                        null
-                    )
-                    return@runOnUiThread
-                }
-                googleSignInClient.signOut().addOnCompleteListener {
-                    try {
-                        googleSignInLauncher.launch(googleSignInClient.signInIntent)
-                    } catch (_: Exception) {
-                        val msg = JSONObject.quote("Não foi possível abrir as contas Google do aparelho.")
-                        webView.evaluateJavascript(
-                            "window.__onAndroidGoogleAuthError && window.__onAndroidGoogleAuthError('launch_failed', $msg);",
-                            null
-                        )
-                    }
-                }
-            }
-        }
-
-        @JavascriptInterface
-        fun signOutGoogle() {
-            runOnUiThread {
-                try {
-                    googleSignInClient.signOut()
-                } catch (_: Exception) {}
             }
         }
     }
