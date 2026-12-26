@@ -38,7 +38,12 @@ class MainActivity : AppCompatActivity() {
         if (appHost.isNotEmpty() && (host == appHost || host.endsWith(".$appHost"))) {
             return true
         }
-        return host.endsWith(".firebaseapp.com") ||
+        return host.endsWith(".run.app") ||
+            host == "aistudio.google.com" ||
+            host.endsWith(".aistudio.google.com") ||
+            host == "accounts.google.com" ||
+            host.endsWith(".googleusercontent.com") ||
+            host.endsWith(".firebaseapp.com") ||
             host.endsWith(".web.app") ||
             host.endsWith(".googleapis.com") ||
             host.endsWith(".gstatic.com")
